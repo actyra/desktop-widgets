@@ -1,0 +1,150 @@
+:root {
+  --card-bg: rgba(18, 20, 27, 0.72);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --text: rgba(255, 255, 255, 0.94);
+  --text-dim: rgba(255, 255, 255, 0.55);
+  --accent: rgba(120, 190, 255, 0.9);
+  --radius: 14px;
+}
+
+/* The Tauri window is transparent; only the card below paints pixels. */
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  /* A frameless window has no titlebar to grab, so suppress the text caret
+     and accidental text selection that would otherwise fight with dragging. */
+  user-select: none;
+  cursor: default;
+}
+
+.widget {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Windows needs this for pen/touch dragging of data-tauri-drag-region areas. */
+*[data-tauri-drag-region] {
+  app-region: drag;
+}
+
+.zones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+
+  /* Tauri decides whether to drag by inspecting the exact mousedown target, and
+     these rows do not carry data-tauri-drag-region themselves. Without this the
+     clock text would swallow the press and only the thin padding border around
+     the card would move the window. Nothing in here is interactive, so letting
+     clicks fall through to the drag-region parent costs nothing. The .controls
+     bar is a sibling, so its buttons keep their own pointer events. */
+  pointer-events: none;
+}
+
+.zone {
+  display: grid;
+  /* auto for the time column so it takes exactly what it needs, then 1fr for
+     the date so it absorbs the slack and stays right-aligned. Sizing this the
+     other way round wrapped "10:01 AM" onto a second line, since the widest
+     time (two-digit hour + AM) is ~15% wider than the narrowest. */
+  grid-template-columns: 2.8rem auto 1fr;
+  align-items: baseline;
+  gap: 8px;
+  /* Tabular figures stop the row from jittering as digits change width. */
+  font-variant-numeric: tabular-nums;
+}
+
+.zone-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.zone-time {
+  font-size: 1.32rem;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.zone-date {
+  justify-self: end;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.zone-offset {
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(120, 190, 255, 0.16);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Controls stay out of the way until the pointer is over the widget. */
+.controls {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.widget:hover .controls,
+.controls:focus-within {
+  opacity: 1;
+}
+
+.control {
+  app-region: no-drag;
+  appearance: none;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.65rem;
+  line-height: 1;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.control:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--text);
+}
+
+.control:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
